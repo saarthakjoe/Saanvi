@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+  <meta charset="UTF-8">
+  <title>For Saanvi</title>
+  <style>
+    body {
+  background: #fff0f3;
+  font-family: "Segoe UI", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+}
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  position: relative;
+  width: 90%;
+}
+.btn-group {
+  margin-top: 20px;
+  height: 100px;
+  position: relative;
+}
+button {
+  padding: 12px 25px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: #ff4d6d;
+  color: white;
+  font-weight: bold;
+}
+#noBtn {
+  background: #adb5bd;
+  position: absolute;
+  left: 50%;
+  transform: translateX(10px);
+}
+
+#map-container {
+  width: 320px;
+  height: 320px;
+  background: #a5d6a7;
+  margin: 10px auto;
+  position: relative;
+  border: 5px solid #66bb6a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.road {
+  position: absolute;
+  background: #546e7a;
+  z-index: 1;
+  opacity: 0.4;
+}
+.road.horizontal {
+  height: 35px;
+}
+.road.vertical {
+  width: 35px;
+}
+
+.location-box {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  z-index: 2;
+  background: white;
+  border: 1px solid #ccc;
+  font-size: 8px;
+  font-weight: bold;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.gift {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  z-index: 3;
+  font-size: 20px;
+  cursor: pointer;
+}
+#player {
+  position: absolute;
+  font-size: 24px;
+  z-index: 10;
+  transition: 0.1s linear;
+  top: 10px;
+  left: 10px;
+}
+
+#photo-popup {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 240px;
+  background: white;
+  border: 3px solid #ff4d6d;
+  padding: 15px;
+  z-index: 100;
+  border-radius: 15px;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+}
+
+    body { background-color: #fff0f3; ... }
+    .card { ... }
+  </style>
+</head>
+    
+<script>
+        // Basic logic for Phase 1 & 2
+function moveButton() {
+  document.getElementById("noBtn").style.transform = `translate(${
+    Math.random() * 160 - 80
+  }px, ${Math.random() * 100 - 50}px)`;
+}
+function nextPhase() {
+  document.getElementById("bgMusic").play();
+  document.getElementById("phase1").style.display = "none";
+  document.getElementById("phase2").style.display = "block";
+  startHeartGame();
+}
+let score = 0;
+function startHeartGame() {
+  const canvas = document.getElementById("game-canvas");
+  const gameInterval = setInterval(() => {
+    const heart = document.createElement("div");
+    heart.innerHTML = "❤️";
+    heart.style.position = "absolute";
+    heart.style.left = Math.random() * 85 + "%";
+    heart.style.top = "-30px";
+    heart.style.fontSize = "30px";
+    heart.style.cursor = "pointer";
+    heart.style.transition = "top 2s linear";
+    canvas.appendChild(heart);
+    setTimeout(() => (heart.style.top = "200px"), 20);
+    heart.onclick = () => {
+      score++;
+      document.getElementById("score").innerText = score;
+      heart.remove();
+      if (score >= 10) {
+        clearInterval(gameInterval);
+        showFinal();
+      }
+    };
+    setTimeout(() => heart && heart.remove(), 2000);
+  }, 800);
+}
+function showFinal() {
+  confetti();
+  document.getElementById("phase2").style.display = "none";
+  document.getElementById("phase3").style.display = "block";
+}
+
+// RPG Logic
+let playerPos = { x: 10, y: 10 };
+let currentStep = 0;
+const objectives = [
+  "Find the Bus at VIT!",
+  "Go to DB Mall!",
+  "Check out Upper Lake!",
+  "See Jehan Numa Palace!",
+  "Buy Chocolates!",
+  "Reach Her House! ❤️"
+];
+
+// Update these with your real photo URLs!
+const memories = [
+  {
+    x: 140,
+    y: 10,
+    img:
+      "https://www.dropbox.com/scl/fi/w8vqdzfbouetr07ud8aur/Photo-12-10-24-5-41-29-PM.jpg?rlkey=0fux7wn57yjsbq6sp2lunoovi&st=myy15s6j&dl=1", // REPLACE THIS
+    text: "Remember our first date?",
+    found: false
+  },
+  {
+    x: 10,
+    y: 140,
+    img:
+      "https://www.dropbox.com/scl/fi/89chdw26lr1cbv5hlqcy6/Photo-16-02-25-6-54-05-PM.jpg?rlkey=uu0fjs88uinsdz6r91n5n615b&st=zws2ein0&dl=1", // REPLACE THIS
+    text: "I love this candid of you ❤️",
+    found: false
+  },
+  {
+    x: 270,
+    y: 140,
+    img:
+      "https://www.dropbox.com/scl/fi/5y072ds7y8hs1fhrfi2pd/Photo-25-03-25-5-54-38-PM.jpg?rlkey=z5k29x54pn1cc5vqdz7iatd53&st=c551pfz7&dl=1", // REPLACE THIS
+    text: "Can't wait to see you after exams!",
+    found: false
+  }
+];
+
+const landmarks = [
+  { name: "VIT Bhopal", x: 10, y: 10, icon: "🏫" },
+  { name: "Bus Stand", x: 260, y: 10, icon: "🚌" },
+  { name: "DB Mall", x: 260, y: 140, icon: "🛍️" },
+  { name: "Upper Lake", x: 10, y: 140, icon: "🌊" },
+  { name: "Jehan Numa", x: 10, y: 260, icon: "🏰" },
+  { name: "Choco Shop", x: 140, y: 260, icon: "🍫" },
+  { name: "Saanvi's Home", x: 260, y: 260, icon: "🏠" }
+];
+
+function startRPG() {
+  document.getElementById("phase3").style.display = "none";
+  document.getElementById("rpg-phase").style.display = "block";
+  setupMap();
+  window.addEventListener("keydown", handleMove);
+}
+
+function setupMap() {
+  const map = document.getElementById("map-container");
+  landmarks.forEach((l) => {
+    const d = document.createElement("div");
+    d.className = "location-box";
+    d.style.left = l.x + "px";
+    d.style.top = l.y + "px";
+    d.innerHTML = `<span>${l.icon}</span>${l.name}`;
+    map.appendChild(d);
+  });
+  memories.forEach((m, i) => {
+    const g = document.createElement("div");
+    g.className = "gift";
+    g.id = "gift-" + i;
+    g.style.left = m.x + "px";
+    g.style.top = m.y + "px";
+    g.innerHTML = "🎁";
+    map.appendChild(g);
+  });
+}
+
+function handleMove(e) {
+  const s = 15;
+  if (e.key === "ArrowUp") playerPos.y -= s;
+  if (e.key === "ArrowDown") playerPos.y += s;
+  if (e.key === "ArrowLeft") playerPos.x -= s;
+  if (e.key === "ArrowRight") playerPos.x += s;
+
+  playerPos.x = Math.max(0, Math.min(285, playerPos.x));
+  playerPos.y = Math.max(0, Math.min(285, playerPos.y));
+
+  const p = document.getElementById("player");
+  p.style.left = playerPos.x + "px";
+  p.style.top = playerPos.y + "px";
+
+  checkCollisions();
+}
+
+function checkCollisions() {
+  // Check Memories
+  memories.forEach((m, i) => {
+    if (
+      !m.found &&
+      Math.abs(playerPos.x - m.x) < 20 &&
+      Math.abs(playerPos.y - m.y) < 20
+    ) {
+      m.found = true;
+      document.getElementById("gift-" + i).style.display = "none";
+      showPhoto(m.img, m.text);
+    }
+  });
+
+  // Check Milestones (Sequential)
+  let target = landmarks[currentStep + 1];
+  if (
+    target &&
+    Math.abs(playerPos.x - target.x) < 25 &&
+    Math.abs(playerPos.y - target.y) < 25
+  ) {
+    currentStep++;
+    if (currentStep < objectives.length) {
+      document.getElementById("objective").innerText =
+        "Objective: " + objectives[currentStep];
+    } else {
+      alert("I'm home! ❤️");
+      confetti();
+    }
+  }
+}
+
+function showPhoto(u, t) {
+  document.getElementById("popup-img").src = u;
+  document.getElementById("popup-text").innerText = t;
+  document.getElementById("photo-popup").style.display = "block";
+}
+function closePhoto() {
+  document.getElementById("photo-popup").style.display = "none";
+}
+
+    </script>
+</body>
+</html>
+
+  <body>
+  <div id="container">
+  <div id="phase1" class="card">
+    <h1>Saanvi, will you be my Valentine? ❤️</h1>
+    <div class="btn-group">
+      <button id="yesBtn" onclick="nextPhase()">Yes</button>
+      <button id="noBtn" onmouseover="moveButton()">No</button>
+    </div>
+  </div>
+
+  <div id="phase2" class="card" style="display:none;">
+    <h2>Catch 10 Hearts!</h2>
+    <p>Score: <span id="score">0</span>/10</p>
+    <div id="game-canvas"></div>
+  </div>
+
+  <div id="phase3" class="card" style="display:none;">
+    <h1 class="glow">❤️ Access Granted! ❤️</h1>
+    <h2>Happy Valentine's Day bibi. Muah Kissi</h2>
+    <button class="mission-btn" onclick="startRPG()">Start Bhopal Quest 🏃‍♂️</button>
+  </div>
+
+  <div id="rpg-phase" class="card" style="display:none; max-width: 500px; width: 95vw;">
+    <h3 id="objective">Objective: Find the Bus at VIT!</h3>
+    <div id="map-container">
+      <div class="road horizontal" style="top: 40px; width: 100%;"></div>
+      <div class="road horizontal" style="top: 155px; width: 100%;"></div>
+      <div class="road horizontal" style="bottom: 40px; width: 100%;"></div>
+      <div class="road vertical" style="left: 40px; height: 100%;"></div>
+      <div class="road vertical" style="right: 40px; height: 100%;"></div>
+
+      <div id="player">🏃‍♂️</div>
+    </div>
+
+    <div id="photo-popup">
+      <span onclick="closePhoto()" style="float:right; cursor:pointer; font-weight:bold;">[X]</span>
+      <img id="popup-img" src="" style="width:100%; border-radius:10px; margin-top:10px;">
+      <p id="popup-text" style="font-size:14px; color:#ff4d6d; font-weight:bold;"></p>
+    </div>
+  </div>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="https://www.dropbox.com/scl/fi/8g8sbdfhdrphyw0y72vzs/Harry-James-His-Orchestra-It-s-Been-A-Long-Long-Time-Audio.mp3?rlkey=66lh0mtzwpg6z3vf6ktgmpnqp&st=5nw8pf8i&dl=1" type="audio/mpeg">
+</audio>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
